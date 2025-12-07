@@ -42,7 +42,7 @@ const gameController = (function () {
   const player2 = createPlayer('player2', 'O');
   let currentPlayer = player1;
   let gameover = false;
-
+  let result = '';
   function togglePlayerTurn() {
     currentPlayer = currentPlayer === player1 ? player2 : player1;
   }
@@ -85,8 +85,13 @@ const gameController = (function () {
   function checkDraw() {
     return board.every((row) => row.every((cell) => cell !== ''));
   }
-  function announceWinner(name) {
-    console.log(name);
+  function announceResult() {
+    if (result === 'Draw') {
+      return result;
+    }
+    if (result) {
+      return `${result} Won`;
+    }
   }
   function restart() {
     gameboard.resetBoard();
@@ -96,7 +101,6 @@ const gameController = (function () {
   const getCurrentPlayer = () => currentPlayer;
   function playRound(markerPosition) {
     if (gameover) {
-      console.log('GameOver');
       return;
     }
     if (markerPosition.some((pos) => pos > 2 || pos < 0)) return;
@@ -110,16 +114,16 @@ const gameController = (function () {
     }
 
     if (winningPattern(currentPlayer.marker)) {
-      announceWinner(currentPlayer.name);
+      result = currentPlayer.name;
       gameover = true;
     } else if (checkDraw()) {
-      announceWinner('Draw');
+      result = 'Draw';
       gameover = true;
     } else {
       togglePlayerTurn();
     }
   }
-  return { playRound, restart, getCurrentPlayer };
+  return { playRound, restart, getCurrentPlayer, announceResult };
 })();
 
 const gameRender = (function () {
@@ -146,18 +150,26 @@ const gameRender = (function () {
     });
   }
   createGrids();
-  // const grids = document.querySelectorAll('.grid')
-  // function fillGrids(){
-  //   const board = gameboard.getBoard()
-  //   board.forEach
-  // }
+  handleAnnouncment();
+  announcement.textContent = `${gameController.getCurrentPlayer().name}'s turn`;
   gridsContainer.addEventListener('click', handleClick);
+
   function handleClick(e) {
     if (e.target.matches('.grid')) {
-      const col = e.target.dataset.col
-      const row= e.target.dataset.row
+      const col = e.target.dataset.col;
+      const row = e.target.dataset.row;
       gameController.playRound([row, col]);
       e.target.textContent = board[row][col];
+      handleAnnouncment();
+    }
+  }
+  function handleAnnouncment() {
+    const result = gameController.announceResult();
+    if (result) {
+      announcement.textContent = result;
+    } else {
+      const currentPlayer = gameController.getCurrentPlayer();
+      announcement.textContent = `${currentPlayer.name}'s turn`;
     }
   }
 })();
