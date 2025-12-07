@@ -101,6 +101,10 @@ border: 10px solid grey;
 }
 .gameboard>div{
   border: 1px solid black;
+  font-size: 1rem;
+display: flex;
+justify-content: center;
+align-items: center;
 }
 .gameboard>div:hover{
   background-color: rgb(211, 211, 211);

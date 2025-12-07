@@ -6,7 +6,7 @@ const gameboard = (function () {
     for (let i = 0; i < 3; i++) {
       board[i] = [];
       for (let j = 0; j < 3; j++) {
-        board[i].push(0);
+        board[i].push('');
       }
     }
   }
@@ -83,7 +83,7 @@ const gameController = (function () {
     return false;
   }
   function checkDraw() {
-    return board.every((row) => row.every((cell) => cell !== 0));
+    return board.every((row) => row.every((cell) => cell !== ''));
   }
   function announceWinner(name) {
     console.log(name);
@@ -93,6 +93,7 @@ const gameController = (function () {
     currentPlayer = player1;
     gameover = false;
   }
+  const getCurrentPlayer = () => currentPlayer;
   function playRound(markerPosition) {
     if (gameover) {
       console.log('GameOver');
@@ -117,8 +118,46 @@ const gameController = (function () {
     } else {
       togglePlayerTurn();
     }
-
-    console.log(board);
   }
-  return { playRound, restart };
+  return { playRound, restart, getCurrentPlayer };
+})();
+
+const gameRender = (function () {
+  const gridsContainer = document.querySelector('#gameboard-el');
+  const player1El = document.querySelector('player1-el');
+  const player1Score = document.querySelector('player1-score');
+  const player2El = document.querySelector('player2-el');
+  const player2Score = document.querySelector('player2-score');
+  const announcement = document.querySelector('#announcements-el');
+  const restartBtn = document.querySelector('#restart-btn');
+  const nextRoundBtn = document.querySelector('#nextRound-btn');
+
+  const board = gameboard.getBoard();
+  function createGrids() {
+    board.forEach((row, i) => {
+      row.forEach((cell, j) => {
+        const grid = document.createElement('div');
+        grid.dataset.row = i;
+        grid.dataset.col = j;
+        grid.classList.add('grid');
+        gridsContainer.appendChild(grid);
+        grid.textContent = cell;
+      });
+    });
+  }
+  createGrids();
+  // const grids = document.querySelectorAll('.grid')
+  // function fillGrids(){
+  //   const board = gameboard.getBoard()
+  //   board.forEach
+  // }
+  gridsContainer.addEventListener('click', handleClick);
+  function handleClick(e) {
+    if (e.target.matches('.grid')) {
+      const col = e.target.dataset.col
+      const row= e.target.dataset.row
+      gameController.playRound([row, col]);
+      e.target.textContent = board[row][col];
+    }
+  }
 })();
