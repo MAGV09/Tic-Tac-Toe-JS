@@ -15,7 +15,7 @@ const gameboard = (function () {
   function resetBoard() {
     for (let i = 0; i < 3; i++) {
       for (let j = 0; j < 3; j++) {
-        board[i][j] = 0;
+        board[i][j] = '';
       }
     }
   }
@@ -33,7 +33,11 @@ const gameboard = (function () {
 })();
 
 function createPlayer(name, marker) {
-  return { name, marker };
+  let score = 0;
+  const getScore = () => score;
+  const increaseScore = () => score++;
+  const resetScore = () => (score = 0);
+  return { name, marker, getScore, increaseScore, resetScore };
 }
 
 const gameController = (function () {
@@ -94,11 +98,17 @@ const gameController = (function () {
     }
   }
   function restart() {
+    nextRound();
+    player1.resetScore();
+    player2.resetScore();
+  }
+  const getCurrentPlayer = () => currentPlayer;
+  function nextRound() {
     gameboard.resetBoard();
     currentPlayer = player1;
     gameover = false;
+    result = '';
   }
-  const getCurrentPlayer = () => currentPlayer;
   function playRound(markerPosition) {
     if (gameover) {
       return;
@@ -115,6 +125,7 @@ const gameController = (function () {
 
     if (winningPattern(currentPlayer.marker)) {
       result = currentPlayer.name;
+      currentPlayer.increaseScore();
       gameover = true;
     } else if (checkDraw()) {
       result = 'Draw';
@@ -123,20 +134,29 @@ const gameController = (function () {
       togglePlayerTurn();
     }
   }
-  return { playRound, restart, getCurrentPlayer, announceResult };
+  return {
+    playRound,
+    restart,
+    nextRound,
+    getCurrentPlayer,
+    announceResult,
+    player1,
+    player2,
+  };
 })();
 
 const gameRender = (function () {
   const gridsContainer = document.querySelector('#gameboard-el');
-  const player1El = document.querySelector('player1-el');
-  const player1Score = document.querySelector('player1-score');
-  const player2El = document.querySelector('player2-el');
-  const player2Score = document.querySelector('player2-score');
+  const player1El = document.querySelector('#player1-el');
+  const player1Score = document.querySelector('#player1-score');
+  const player2El = document.querySelector('#player2-el');
+  const player2Score = document.querySelector('#player2-score');
   const announcement = document.querySelector('#announcements-el');
   const restartBtn = document.querySelector('#restart-btn');
   const nextRoundBtn = document.querySelector('#nextRound-btn');
 
   const board = gameboard.getBoard();
+
   function createGrids() {
     board.forEach((row, i) => {
       row.forEach((cell, j) => {
@@ -149,18 +169,29 @@ const gameRender = (function () {
       });
     });
   }
+  function updateScore() {
+    player1Score.textContent = gameController.player1.getScore();
+    player2Score.textContent = gameController.player2.getScore();
+  }
   createGrids();
-  handleAnnouncment();
+  updateScore();
   announcement.textContent = `${gameController.getCurrentPlayer().name}'s turn`;
-  gridsContainer.addEventListener('click', handleClick);
 
-  function handleClick(e) {
+  gridsContainer.addEventListener('click', updateScreen);
+
+  function updateScreen(e) {
     if (e.target.matches('.grid')) {
       const col = e.target.dataset.col;
       const row = e.target.dataset.row;
       gameController.playRound([row, col]);
       e.target.textContent = board[row][col];
+      updateScore();
       handleAnnouncment();
+      const result = gameController.announceResult();
+      if (result) {
+        restartBtn.classList.replace('hide', 'show');
+        nextRoundBtn.classList.replace('hide', 'show');
+      }
     }
   }
   function handleAnnouncment() {
@@ -171,5 +202,31 @@ const gameRender = (function () {
       const currentPlayer = gameController.getCurrentPlayer();
       announcement.textContent = `${currentPlayer.name}'s turn`;
     }
+  }
+  restartBtn.addEventListener('click', () => {
+    gameController.restart();
+    handleRoundEnd();
+  });
+
+  nextRoundBtn.addEventListener('click', () => {
+    gameController.nextRound();
+    handleRoundEnd();
+  });
+  function handleRoundEnd() {
+    handleAnnouncment();
+    resetGrids();
+    updateScore();
+    toggleClass(restartBtn);
+    toggleClass(nextRoundBtn);
+  }
+  function toggleClass(button) {
+    button.classList.contains('hide')
+      ? button.classList.replace('hide', 'show')
+      : button.classList.replace('show', 'hide');
+  }
+  function resetGrids() {
+    const grids = document.querySelectorAll('.grid');
+    console.log(grids);
+    grids.forEach((grid) => (grid.textContent = ''));
   }
 })();

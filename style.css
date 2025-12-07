@@ -61,7 +61,7 @@ body {
 .flex{
   display: flex;
 }
-.grid{
+.grids{
   display: grid;
 }
 .container {
