@@ -19,14 +19,22 @@
 
 const gameboard = (function () {
   const board = [];
-
-  for (let i = 0; i < 3; i++) {
-    board[i] = [];
-    for (let j = 0; j < 3; j++) {
-      board[i].push(0);
+  function fillBoard() {
+    for (let i = 0; i < 3; i++) {
+      board[i] = [];
+      for (let j = 0; j < 3; j++) {
+        board[i].push(0);
+      }
     }
   }
-
+  fillBoard();
+  function resetBoard() {
+    for (let i = 0; i < 3; i++) {
+      for (let j = 0; j < 3; j++) {
+        board[i][j] = 0;
+      }
+    }
+  }
   const getBoard = () => board;
   function putMarker(cell, marker) {
     const [row, col] = cell;
@@ -37,7 +45,7 @@ const gameboard = (function () {
       return true;
     }
   }
-  return { putMarker, getBoard };
+  return { putMarker, getBoard, resetBoard };
 })();
 
 function createPlayer(name, marker) {
@@ -49,6 +57,8 @@ const gameController = (function () {
   const player1 = createPlayer('player1', 'X');
   const player2 = createPlayer('player2', 'O');
   let currentPlayer = player1;
+  let gameover = false;
+
   function togglePlayerTurn() {
     currentPlayer = currentPlayer === player1 ? player2 : player1;
   }
@@ -92,28 +102,41 @@ const gameController = (function () {
     return board.every((row) => row.every((cell) => cell !== 0));
   }
   function announceWinner(marker) {
-    alert(marker);
+    console.log(marker);
+  }
+  function restart() {
+    gameboard.resetBoard();
+    currentPlayer = player1;
+    gameover = false;
   }
   function playRound(markerPosition) {
+    if (gameover) {
+      console.log('GameOver');
+      return;
+    }
     if (markerPosition.some((pos) => pos > 2 || pos < 0)) return;
     const isPutMarker = gameboard.putMarker(
       markerPosition,
       currentPlayer.marker
     );
 
+    if (!isPutMarker) {
+      return;
+    }
+
     if (winningPattern(currentPlayer.marker)) {
       announceWinner(currentPlayer.name);
+      gameover = true;
     } else if (checkDraw()) {
       announceWinner('Draw');
+      gameover = true;
     } else {
-      if (isPutMarker) {
-        togglePlayerTurn();
-      }
+      togglePlayerTurn();
     }
 
     console.log(board);
   }
-  return { playRound };
+  return { playRound, restart };
 })();
 gameController.playRound([1, 1]);
 gameController.playRound([1, 2]);
@@ -125,7 +148,14 @@ gameController.playRound([2, 1]);
 gameController.playRound([2, 0]);
 gameController.playRound([2, 2]);
 
-// gameController.playRound([2,2])
-// gameController.playRound([1,0])
-// gameController.playRound([2,1])
-// gameController.playRound([1,2])
+gameController.restart()
+gameController.playRound([1, 1]);
+gameController.playRound([1, 2]);
+gameController.playRound([1, 0]);
+gameController.playRound([0, 1]);
+gameController.playRound([0, 2]);
+gameController.playRound([0, 0]);
+gameController.playRound([2, 1]);
+gameController.playRound([2, 0]);
+gameController.playRound([2, 2]);
+
