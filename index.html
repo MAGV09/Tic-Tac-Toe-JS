@@ -4,14 +4,45 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Tic Tac Toe</title>
-      <link
-    rel="stylesheet"
-    href="https://unpkg.com/modern-normalize/modern-normalize.css"
-  />
-  <link rel="stylesheet" href="./style.css" />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/modern-normalize/modern-normalize.css"
+    />
+    <link rel="stylesheet" href="./style.css" />
   </head>
 
   <body>
+    <div class="container grid">
+      <div class="scoreboard flex">
+        <div class="flex">
+          <p id="player1-el">Player1<span> (X)</span></p>
+         <p>1</p>
+        </div>
+        <div class="announcements">
+          <p>Player 1 wins</p>
+          <div class="btn-container">
+            <button type="button" class="hide btn1">Restart</button>
+            <button type="button" class="hide btn2">Next Round</button>
+              
+          </div>
+        </div>
+        <div class="flex">
+          <p id="player2-el">Player2<span> (O)</span></p>
+          <p>3</p>
+        </div>
+      </div>
+      <div class="gameboard grid">
+        <div></div>
+        <div></div>
+        <div></div>
+        <div></div>
+        <div></div>
+        <div></div>
+        <div></div>
+        <div></div>
+        <div></div>
+      </div>
+    </div>
     <script src="./script.js"></script>
   </body>
 </html>
