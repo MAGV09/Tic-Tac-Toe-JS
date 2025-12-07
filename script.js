@@ -31,9 +31,10 @@ const gameboard = (function () {
   function putMarker(cell, marker) {
     const [row, col] = cell;
     if (board[row][col]) {
-      return;
+      return false;
     } else {
       board[row][col] = marker;
+      return true;
     }
   }
   return { putMarker, getBoard };
@@ -55,8 +56,7 @@ const gameController = (function () {
     //horizontal
     for (const row of board) {
       if (row.every((cell) => cell === marker)) {
-        announceWinner(marker);
-        return;
+        return true;
       }
     }
     //vertical
@@ -66,8 +66,7 @@ const gameController = (function () {
         board[1][i] === marker &&
         board[2][i] === marker
       ) {
-        announceWinner(marker);
-        return;
+        return true;
       }
     }
     //diagonal
@@ -76,8 +75,7 @@ const gameController = (function () {
       board[1][1] === marker &&
       board[2][2] === marker
     ) {
-      announceWinner(marker);
-      return;
+      return true;
     }
 
     // Diagonal check (top-right to bottom-left)
@@ -86,29 +84,48 @@ const gameController = (function () {
       board[1][1] === marker &&
       board[2][0] === marker
     ) {
-      announceWinner(marker);
-      return;
+      return true;
     }
+    return false;
+  }
+  function checkDraw() {
+    return board.every((row) => row.every((cell) => cell !== 0));
   }
   function announceWinner(marker) {
     alert(marker);
   }
   function playRound(markerPosition) {
-    gameboard.putMarker(markerPosition, currentPlayer.marker);
-    winningPattern(currentPlayer.marker)
-    togglePlayerTurn()
-    
+    if (markerPosition.some((pos) => pos > 2 || pos < 0)) return;
+    const isPutMarker = gameboard.putMarker(
+      markerPosition,
+      currentPlayer.marker
+    );
+
+    if (winningPattern(currentPlayer.marker)) {
+      announceWinner(currentPlayer.name);
+    } else if (checkDraw()) {
+      announceWinner('Draw');
+    } else {
+      if (isPutMarker) {
+        togglePlayerTurn();
+      }
+    }
+
     console.log(board);
   }
-  return {playRound}
+  return { playRound };
 })();
-gameController.playRound([1,1])
-gameController.playRound([2,2])
-gameController.playRound([1,0])
-gameController.playRound([2,1])
-gameController.playRound([1,2])
+gameController.playRound([1, 1]);
+gameController.playRound([1, 2]);
+gameController.playRound([1, 0]);
+gameController.playRound([0, 1]);
+gameController.playRound([0, 2]);
+gameController.playRound([0, 0]);
+gameController.playRound([2, 1]);
+gameController.playRound([2, 0]);
+gameController.playRound([2, 2]);
 
-
-
-
-
+// gameController.playRound([2,2])
+// gameController.playRound([1,0])
+// gameController.playRound([2,1])
+// gameController.playRound([1,2])
