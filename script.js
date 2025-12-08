@@ -145,7 +145,7 @@ const gameController = (function () {
   };
 })();
 
-const gameRender = (function () {
+const gameRender = function () {
   const gridsContainer = document.querySelector('#gameboard-el');
   const player1El = document.querySelector('#player1-el');
   const player1Score = document.querySelector('#player1-score');
@@ -156,6 +156,8 @@ const gameRender = (function () {
   const nextRoundBtn = document.querySelector('#nextRound-btn');
 
   const board = gameboard.getBoard();
+  player1El.textContent = `${gameController.player1.name} (${gameController.player1.marker})`;
+  player2El.textContent = `${gameController.player2.name} (${gameController.player2.marker})`;
 
   function createGrids() {
     board.forEach((row, i) => {
@@ -226,7 +228,27 @@ const gameRender = (function () {
   }
   function resetGrids() {
     const grids = document.querySelectorAll('.grid');
-    console.log(grids);
     grids.forEach((grid) => (grid.textContent = ''));
+  }
+};
+
+const gameStart = (function () {
+  const startMenu = document.querySelector('#start-menu-el');
+  const container = document.querySelector('#container-el');
+  const player1Name = document.querySelector('#player1-name');
+  const player2Name = document.querySelector('#player2-name');
+  const startBtn = document.querySelector('#start-btn');
+
+  startBtn.addEventListener('click', startGame);
+  function startGame() {
+    container.classList.remove('hide');
+    startMenu.classList.add('hide');
+    gameController.player1.name = player1Name.value
+      ? player1Name.value
+      : gameController.player1.name;
+    gameController.player2.name = player2Name.value
+      ? player2Name.value
+      : gameController.player2.name;
+    gameRender();
   }
 })();

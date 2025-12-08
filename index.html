@@ -12,7 +12,7 @@
   </head>
 
   <body>
-    <div class="container grids">
+    <div class="container grids hide" id="container-el">
       <div class="scoreboard flex">
         <div class="flex">
           <p id="player1-el">Player1<span> (X)</span></p>
@@ -21,8 +21,12 @@
         <div class="announcements">
           <p id="announcements-el">Player 1 wins</p>
           <div class="btn-container">
-            <button type="button" class="hide btn1" id="restart-btn">Restart</button>
-            <button type="button" class="hide btn2" id="nextRound-btn">Next Round</button>
+            <button type="button" class="hide btn1" id="restart-btn">
+              Restart
+            </button>
+            <button type="button" class="hide btn2" id="nextRound-btn">
+              Next Round
+            </button>
           </div>
         </div>
         <div class="flex">
@@ -30,9 +34,31 @@
           <p id="player2-score">0</p>
         </div>
       </div>
-      <div class="gameboard grids" id="gameboard-el">
-  
+      <div class="gameboard grids" id="gameboard-el"></div>
+    </div>
+    <div class="start-menu grids" id="start-menu-el">
+      <h1 class="title">Tic Tac Toe</h1>
+      <div class="player1">
+        <h2>Player1</h2>
+        <input
+          type="text"
+          placeholder="John Marston"
+          name="player1"
+          id="player1-name"
+        />
       </div>
+
+      <div class="player2">
+        <h2>Player2</h2>
+        <input
+          type="text"
+          placeholder="Arthur Morgan"
+          name="player2"
+          id="player2-name"
+        />
+      </div>
+
+      <button type="button" id="start-btn">Start</button>
     </div>
     <script src="./script.js"></script>
   </body>
