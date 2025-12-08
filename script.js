@@ -145,19 +145,15 @@ const gameController = (function () {
   };
 })();
 
-const gameRender = function () {
+const gameRender = (function () {
   const gridsContainer = document.querySelector('#gameboard-el');
-  const player1El = document.querySelector('#player1-el');
   const player1Score = document.querySelector('#player1-score');
-  const player2El = document.querySelector('#player2-el');
   const player2Score = document.querySelector('#player2-score');
   const announcement = document.querySelector('#announcements-el');
   const restartBtn = document.querySelector('#restart-btn');
   const nextRoundBtn = document.querySelector('#nextRound-btn');
 
   const board = gameboard.getBoard();
-  player1El.textContent = `${gameController.player1.name} (${gameController.player1.marker})`;
-  player2El.textContent = `${gameController.player2.name} (${gameController.player2.marker})`;
 
   function createGrids() {
     board.forEach((row, i) => {
@@ -230,7 +226,7 @@ const gameRender = function () {
     const grids = document.querySelectorAll('.grid');
     grids.forEach((grid) => (grid.textContent = ''));
   }
-};
+})();
 
 const gameStart = (function () {
   const startMenu = document.querySelector('#start-menu-el');
@@ -238,6 +234,8 @@ const gameStart = (function () {
   const player1Name = document.querySelector('#player1-name');
   const player2Name = document.querySelector('#player2-name');
   const startBtn = document.querySelector('#start-btn');
+  const player1El = document.querySelector('#player1-el');
+  const player2El = document.querySelector('#player2-el');
 
   startBtn.addEventListener('click', startGame);
   function startGame() {
@@ -249,6 +247,7 @@ const gameStart = (function () {
     gameController.player2.name = player2Name.value
       ? player2Name.value
       : gameController.player2.name;
-    gameRender();
+    player1El.textContent = `${gameController.player1.name} (${gameController.player1.marker})`;
+    player2El.textContent = `${gameController.player2.name} (${gameController.player2.marker})`;
   }
 })();
