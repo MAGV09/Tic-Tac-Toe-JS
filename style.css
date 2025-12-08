@@ -135,6 +135,7 @@ input {
   grid-area: gameboard;
   width: 80%;
   grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
   justify-self: center;
   border: 10px solid grey;
 }
